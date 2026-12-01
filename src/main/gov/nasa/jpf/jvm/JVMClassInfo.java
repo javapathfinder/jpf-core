@@ -154,10 +154,7 @@ public class JVMClassInfo extends ClassInfo {
           enclosingLambdaCls = ClassLoaderInfo.getCurrentResolvedClassInfo(clsName);
         }
 
-        if (enclosingLambdaCls == null) {
-          bootstrapMethods[idx] = new BootstrapMethodInfo(JVMClassInfo.this, cpArgs);
-          return;
-        }
+        assert enclosingLambdaCls != null;
 
         boolean isSerializable = false;
 
