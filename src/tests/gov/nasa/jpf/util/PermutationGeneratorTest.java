@@ -103,6 +103,15 @@ public class PermutationGeneratorTest extends TestJPF {
   }
 
   @Test
+  public void testSampleWhenFactorialExceedsLong(){
+    PermutationGenerator pg = new UniqueRandomPermGenerator(21, 2, 42);
+    assertEquals(2L, pg.getNumberOfPermutations());
+    int[] first = pg.next().clone();
+    assertFalse(isEqual(first, pg.next()));
+    assertFalse(pg.hasNext());
+  }
+
+  @Test
   public void testMaxUniqueRandomPermutation(){
     int nPermutations = 14; // too high, this only has 3! different permutations
     PermutationGenerator pg = new UniqueRandomPermGenerator(3, nPermutations, 42);

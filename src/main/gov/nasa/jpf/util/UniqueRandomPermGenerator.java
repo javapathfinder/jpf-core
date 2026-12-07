@@ -33,7 +33,11 @@ public class UniqueRandomPermGenerator extends RandomPermutationGenerator {
     super(nElements, nPermutations, seed);
     
     visited = new SortedArrayIntSet();
-    this.nPermutations = Math.min( TotalPermutationGenerator.computeNumberOfPermutations(nElements), nPermutations);
+    long possible = 1;
+    for (int i = 2; i <= nElements && possible < nPermutations; i++){
+      possible *= i;
+    }
+    this.nPermutations = Math.min(possible, nPermutations);
   }
   
   public void reset(){
