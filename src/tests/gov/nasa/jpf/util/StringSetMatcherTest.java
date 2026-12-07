@@ -53,6 +53,16 @@ public class StringSetMatcherTest extends TestJPF {
   }
 
   @Test
+  public void testAddWildcardToSinglePattern(){
+    StringSetMatcher ssm = new StringSetMatcher("a*");
+    ssm.addPattern("*");
+
+    assertTrue(ssm.matchesAny("other"));
+    assertTrue(ssm.matchesAll("abc"));
+    assertFalse(ssm.matchesAll("other"));
+  }
+
+  @Test
   public void testHasAnyPattern(){
     StringSetMatcher ssm = new StringSetMatcher("*", "gna");
     assertTrue( ssm.matchesAny("blubb"));

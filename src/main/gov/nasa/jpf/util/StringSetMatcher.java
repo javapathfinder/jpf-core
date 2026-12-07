@@ -205,7 +205,7 @@ public class StringSetMatcher {
    */
   public boolean matchesAll (String s){
     if (s != null) {
-      if (hasAnyPattern && pattern.length == 1) { // there might be other patterns
+      if (pattern.length == 1 && pattern[0] == null) { // there might be other patterns
         return true; // no need to check
       }
 
