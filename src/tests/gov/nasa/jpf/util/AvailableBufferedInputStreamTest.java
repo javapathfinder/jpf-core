@@ -59,6 +59,20 @@ public class AvailableBufferedInputStreamTest extends TestJPF {
   }
 
   @Test
+  public void invalidReadDoesNotConsumeBufferedData() throws IOException {
+    m_output.write(42);
+    assertEquals(42, m_input.peek());
+    assertEquals(0, m_input.read(new byte[1], 1, 0));
+    try {
+      m_input.read(new byte[1], 0, 2);
+      fail("expected invalid destination range");
+    } catch (IndexOutOfBoundsException expected) {
+      // The original request must be validated before limiting it to buffered data.
+    }
+    assertEquals(42, m_input.read());
+  }
+
+  @Test
   public void availableStuck() throws IOException {
     int i;
 
