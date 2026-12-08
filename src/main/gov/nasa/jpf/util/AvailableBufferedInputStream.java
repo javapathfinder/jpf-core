@@ -21,6 +21,7 @@ package gov.nasa.jpf.util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.Objects;
 
 public class AvailableBufferedInputStream extends InputStream
 {
@@ -68,6 +69,10 @@ public class AvailableBufferedInputStream extends InputStream
    @Override
   public int read(byte buffer[], int offset, int length) throws IOException
    {
+      Objects.checkFromIndexSize(offset, length, buffer.length);
+      if (length == 0)
+         return 0;
+
       if (m_read >= m_end)
       {
          fill();
