@@ -21,6 +21,7 @@ package gov.nasa.jpf.util;
 import gov.nasa.jpf.util.test.TestJPF;
 
 import java.util.BitSet;
+import java.util.NoSuchElementException;
 import java.util.Random;
 
 import org.junit.Test;
@@ -155,6 +156,99 @@ public class BitSet64Test extends TestJPF {
       System.out.println(i);
     }
   }
+
+    @Test
+    public void testIteratorRemoveAndContinue() {
+        BitSet64 b = new BitSet64();
+        b.set(2);
+        b.set(5);
+        b.set(8);
+
+        IntIterator it = b.intIterator();
+
+        assert it.next() == 2;
+        assert it.next() == 5;
+
+        it.remove();
+
+        assert b.cardinality() == 2;
+        assert !b.get(5);
+
+        assert it.hasNext();
+        assert it.next() == 8;
+        assert !it.hasNext();
+    }
+
+    @Test
+    public void testIteratorRemoveBeforeNext() {
+        BitSet64 b = new BitSet64();
+        b.set(2);
+
+        IntIterator it = b.intIterator();
+
+        try {
+            it.remove();
+            throw new AssertionError("remove() before next() failed to throw");
+        } catch (IllegalStateException expected) {
+        }
+    }
+
+    @Test
+    public void testIteratorRepeatedRemove() {
+        BitSet64 b = new BitSet64();
+        b.set(2);
+        b.set(5);
+
+        IntIterator it = b.intIterator();
+
+        assert it.next() == 2;
+        it.remove();
+
+        try {
+            it.remove();
+            throw new AssertionError("repeated remove() failed to throw");
+        } catch (IllegalStateException expected) {
+        }
+
+        assert it.next() == 5;
+        it.remove();
+
+        assert !b.get(5);
+    }
+
+    @Test
+    public void testIteratorNextAfterExhaustion() {
+        BitSet64 b = new BitSet64();
+        b.set(2);
+
+        IntIterator it = b.intIterator();
+
+        assert it.next() == 2;
+
+        try {
+            it.next();
+            throw new AssertionError("next() after exhaustion failed to throw");
+        } catch (NoSuchElementException expected) {
+        }
+    }
+    @Test
+    public void testIteratorRemoveFirstElementAndContinue() {
+        BitSet64 b = new BitSet64();
+        b.set(2);
+        b.set(5);
+        b.set(8);
+
+        IntIterator it = b.intIterator();
+
+        assert it.next() == 2;
+        it.remove();
+
+        assert !b.get(2);
+        assert it.hasNext();
+        assert it.next() == 5;
+        assert it.next() == 8;
+        assert !it.hasNext();
+    }
   
   //--- performance section
 
