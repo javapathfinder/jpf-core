@@ -55,38 +55,42 @@ public interface FixedBitSet extends Cloneable, IntSet {
  * this is the base class for our non java.util.BitSet based FixedBitSet implementations
  */
 abstract class AbstractFixedBitSet implements FixedBitSet {
-  
-  class SetBitIterator implements IntIterator {
-    int cur = 0;
-    int nBits;
-    
-    @Override
-    public void remove() {
-      if (cur >0){
-        clear(cur-1);
-      }
-    }
 
-    @Override
-    public boolean hasNext() {
-      return nBits < cardinality;
-    }
+    class SetBitIterator implements IntIterator {
+        int cur = 0;
+        int lastReturned = -1;
+        boolean canRemove = false;
 
-    @Override
-    public int next() {
-      if (nBits < cardinality){
-        int idx = nextSetBit(cur);
-        if (idx >= 0){
-          nBits++;
-          cur = idx+1;
+        @Override
+        public void remove() {
+            if (!canRemove) {
+                throw new IllegalStateException();
+            }
+
+            clear(lastReturned);
+            canRemove = false;
         }
-        return idx;
-        
-      } else {
-        throw new NoSuchElementException();
-      }
+
+        @Override
+        public boolean hasNext() {
+            return nextSetBit(cur) >= 0;
+        }
+
+        @Override
+        public int next() {
+            int idx = nextSetBit(cur);
+
+            if (idx < 0) {
+                throw new NoSuchElementException();
+            }
+
+            cur = idx + 1;
+            lastReturned = idx;
+            canRemove = true;
+
+            return idx;
+        }
     }
-  }
 
   
   protected int cardinality;
