@@ -231,6 +231,24 @@ public class BitSet64Test extends TestJPF {
         } catch (NoSuchElementException expected) {
         }
     }
+    @Test
+    public void testIteratorRemoveFirstElementAndContinue() {
+        BitSet64 b = new BitSet64();
+        b.set(2);
+        b.set(5);
+        b.set(8);
+
+        IntIterator it = b.intIterator();
+
+        assert it.next() == 2;
+        it.remove();
+
+        assert !b.get(2);
+        assert it.hasNext();
+        assert it.next() == 5;
+        assert it.next() == 8;
+        assert !it.hasNext();
+    }
   
   //--- performance section
 
