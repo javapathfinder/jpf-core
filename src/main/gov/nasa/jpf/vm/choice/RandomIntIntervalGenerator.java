@@ -39,7 +39,6 @@ public class RandomIntIntervalGenerator extends ChoiceGeneratorBase<Integer> imp
   protected long seed;
 
   protected Random random;
-  protected int range;
 
   protected int next;
   protected int count = 0;
@@ -56,7 +55,6 @@ public class RandomIntIntervalGenerator extends ChoiceGeneratorBase<Integer> imp
     this.nChoices = nChoices;
     this.seed = seed;
 
-    range = max - min;
     random = new Random(seed);
   }
 
@@ -68,8 +66,11 @@ public class RandomIntIntervalGenerator extends ChoiceGeneratorBase<Integer> imp
     nChoices = conf.getInt(id + ".n", 1);
     seed = conf.getLong(id + ".seed", 1);
 
-    range = max - min;
     random = new Random(seed);
+  }
+
+  private int nextValue(Random r) {
+    return (int) r.longs(1, min, max + 1L).findFirst().getAsLong();
   }
 
   @Override
@@ -78,10 +79,10 @@ public class RandomIntIntervalGenerator extends ChoiceGeneratorBase<Integer> imp
       // Ok, this is really not efficient - use only for non-performance critical operations
       Random r = new Random(seed);
       int v=0;
-      for (int i=0; i<idx; i++){
-        v = r.nextInt(range);
+      for (int i=0; i<=idx; i++){
+        v = nextValue(r);
       }
-      return v + min;
+      return v;
       
     } else {
       throw new IllegalArgumentException("choice index out of range: " + idx);
@@ -105,7 +106,7 @@ public class RandomIntIntervalGenerator extends ChoiceGeneratorBase<Integer> imp
   public void advance (){
     if (count < nChoices){
       count++;
-      next = random.nextInt(range) + min;
+      next = nextValue(random);
     }
   }
 
