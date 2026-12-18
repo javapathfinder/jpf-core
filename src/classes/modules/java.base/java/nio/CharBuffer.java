@@ -118,4 +118,41 @@ public class CharBuffer extends Buffer {
     return this;
   }
 
+  // Covariant overrides added in Java 9; code compiled for Java 9+ calls these
+  @Override
+  public final CharBuffer position(int newPosition) {
+    super.position(newPosition);
+    return this;
+  }
+
+  @Override
+  public final CharBuffer mark() {
+    super.mark();
+    return this;
+  }
+
+  @Override
+  public final CharBuffer reset() {
+    super.reset();
+    return this;
+  }
+
+  @Override
+  public final CharBuffer clear() {
+    super.clear();
+    return this;
+  }
+
+  @Override
+  public final CharBuffer rewind() {
+    super.rewind();
+    return this;
+  }
+
+  /** Returns the chars between position and limit, without changing the position. */
+  @Override
+  public String toString() {
+    return new String(array, offset + position, limit - position);
+  }
+
 }
