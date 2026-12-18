@@ -48,6 +48,37 @@ public class ByteBuffer extends Buffer {
     return this;
   }
 
+  // Covariant overrides added in Java 9; code compiled for Java 9+ calls these
+  @Override
+  public ByteBuffer limit(int newLimit) {
+    super.limit(newLimit);
+    return this;
+  }
+
+  @Override
+  public ByteBuffer mark() {
+    super.mark();
+    return this;
+  }
+
+  @Override
+  public ByteBuffer reset() {
+    super.reset();
+    return this;
+  }
+
+  @Override
+  public ByteBuffer clear() {
+    super.clear();
+    return this;
+  }
+
+  @Override
+  public ByteBuffer rewind() {
+    super.rewind();
+    return this;
+  }
+
   public ByteBuffer duplicate() {
     ByteBuffer copy = new ByteBuffer(-1, 0, capacity, capacity, new byte[capacity], 0);
     copy.array = array;

@@ -48,6 +48,9 @@ public abstract class Buffer {
     if ((newPosition<0)||(newPosition>limit)) {
       throw new IllegalArgumentException("Illegal buffer position exception: "+newPosition);
     }
+    if (mark > newPosition) {
+      mark = -1;
+    }
     this.position = newPosition;
     return this;
   }
@@ -68,10 +71,27 @@ public abstract class Buffer {
     if (position > newLimit) {
       position = newLimit;
     }
+    if (mark > newLimit) {
+      mark = -1;
+    }
     return this;
   }
 
-  public final Buffer clear(){
+  public Buffer mark() {
+    mark = position;
+    return this;
+  }
+
+  public Buffer reset() {
+    if (mark < 0) {
+      throw new InvalidMarkException();
+    }
+    position = mark;
+    return this;
+  }
+
+  // Not final since Java 9, so that subclasses can override it with a covariant return type
+  public Buffer clear(){
     position = 0;
     limit = capacity;
     mark = -1;
@@ -81,11 +101,14 @@ public abstract class Buffer {
   public Buffer flip() {
     limit = position;
     position = 0;
+    mark = -1;
     return this;
   }
 
-  public final Buffer rewind() {
+  // Not final since Java 9, so that subclasses can override it with a covariant return type
+  public Buffer rewind() {
     position = 0;
+    mark = -1;
     return this;
   }
 

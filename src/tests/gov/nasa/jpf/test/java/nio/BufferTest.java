@@ -20,9 +20,13 @@ package gov.nasa.jpf.test.java.nio;
 import gov.nasa.jpf.util.test.TestJPF;
 import org.junit.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
+import java.nio.InvalidMarkException;
 import java.nio.charset.StandardCharsets;
 import java.util.Random;
 import java.util.Scanner;
@@ -137,6 +141,135 @@ public class BufferTest extends TestJPF {
       assertEquals(0, slice.capacity());
       assertEquals(0, slice.position());
       assertEquals(0, slice.limit());
+    }
+  }
+
+  /**
+   * Since Java 9, ByteBuffer overrides position, limit, mark, reset, clear,
+   * flip and rewind with ByteBuffer as return type. Code compiled for Java 9+
+   * calls these signatures, e.g. clear()Ljava/nio/ByteBuffer; (see #678).
+   */
+  @Test
+  public void testByteBufferCovariantOverrides() {
+    if (verifyNoPropertyViolation()) {
+      ByteBuffer buffer = ByteBuffer.allocate(8);
+      assertSame(buffer, buffer.position(4));
+      assertSame(buffer, buffer.mark());
+      assertSame(buffer, buffer.position(6));
+      assertSame(buffer, buffer.reset());
+      assertEquals(4, buffer.position());
+      assertSame(buffer, buffer.limit(5));
+      assertSame(buffer, buffer.flip());
+      assertEquals(4, buffer.limit());
+      assertEquals(0, buffer.position());
+      buffer.position(3);
+      assertSame(buffer, buffer.rewind());
+      assertEquals(0, buffer.position());
+      assertSame(buffer, buffer.clear());
+      assertEquals(8, buffer.limit());
+    }
+  }
+
+  /** Same as {@link #testByteBufferCovariantOverrides()} for CharBuffer. */
+  @Test
+  public void testCharBufferCovariantOverrides() {
+    if (verifyNoPropertyViolation()) {
+      CharBuffer buffer = CharBuffer.allocate(8);
+      assertSame(buffer, buffer.position(4));
+      assertSame(buffer, buffer.mark());
+      assertSame(buffer, buffer.position(6));
+      assertSame(buffer, buffer.reset());
+      assertEquals(4, buffer.position());
+      assertSame(buffer, buffer.limit(5));
+      assertSame(buffer, buffer.flip());
+      assertEquals(4, buffer.limit());
+      assertEquals(0, buffer.position());
+      buffer.position(3);
+      assertSame(buffer, buffer.rewind());
+      assertEquals(0, buffer.position());
+      assertSame(buffer, buffer.clear());
+      assertEquals(8, buffer.limit());
+    }
+  }
+
+  /** Tests mark()/reset() and the operations that discard the mark, as in the JDK. */
+  @Test
+  public void testMarkIsDiscardedLikeTheJdk() {
+    if (verifyNoPropertyViolation()) {
+      for (Buffer buffer : new Buffer[]{ByteBuffer.allocate(8), CharBuffer.allocate(8)}) {
+        assertResetFails(buffer);
+
+        buffer.position(4).mark();
+        buffer.position(6);
+        buffer.reset();
+        assertEquals(4, buffer.position());
+
+        buffer.position(2);            // position below the mark discards it
+        assertResetFails(buffer);
+
+        buffer.position(4).mark();
+        buffer.limit(3);               // limit below the mark discards it
+        assertResetFails(buffer);
+
+        buffer.limit(8).position(1).mark();
+        buffer.flip();
+        assertResetFails(buffer);
+
+        buffer.limit(8).position(1).mark();
+        buffer.rewind();
+        assertResetFails(buffer);
+
+        buffer.position(1).mark();
+        buffer.clear();
+        assertResetFails(buffer);
+      }
+    }
+  }
+
+  private static void assertResetFails(Buffer buffer) {
+    try {
+      buffer.reset();
+      fail("reset() without a mark should throw InvalidMarkException");
+    } catch (InvalidMarkException expected) {
+      // expected
+    }
+  }
+
+  /** CharBuffer.toString() returns the chars between position and limit. */
+  @Test
+  public void testCharBufferToStringReturnsRemainingChars() {
+    if (verifyNoPropertyViolation()) {
+      CharBuffer buffer = CharBuffer.wrap("hello");
+      buffer.position(1);
+      buffer.limit(4);
+      assertEquals("ell", buffer.toString());
+      assertEquals(1, buffer.position());
+    }
+  }
+
+  /**
+   * Opening a file URL decodes %-escapes with ByteBuffer and CharBuffer
+   * (sun.net.www.ParseUtil.decode), e.g. %20 for a space in the checkout path
+   * (see #678). Writing one letter of this class's file name as %42 ('B')
+   * forces that code path wherever jpf-core is checked out.
+   */
+  @Test
+  public void testFileUrlWithPercentEscape() throws IOException {
+    if (verifyNoPropertyViolation()) {
+      URL url = BufferTest.class.getResource("BufferTest.class");
+      assertNotNull(url);
+      String escaped = url.toString().replace("/BufferTest.class", "/%42ufferTest.class");
+      assertTrue(escaped.contains("%42"));
+
+      InputStream in = new URL(escaped).openStream();
+      try {
+        assertEquals(0xCA, in.read());
+        assertEquals(0xFE, in.read());
+        assertEquals(0xBA, in.read());
+        assertEquals(0xBE, in.read());
+      } finally {
+        in.close();
+      }
     }
   }
 
