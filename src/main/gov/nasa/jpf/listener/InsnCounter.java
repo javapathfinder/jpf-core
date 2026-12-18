@@ -82,7 +82,7 @@ public class InsnCounter extends ListenerAdapter {
   
   int[] getSortedCounts () {
     int[] sorted = new int[256];
-    int last = -1;
+    int last = 0;
     int i, j;
     
     for (i=0; i<256; i++) {
