@@ -62,7 +62,7 @@ public class CharBuffer extends Buffer {
       throw new BufferOverflowException();
     }
     for(int i=start; i<end; i++) {
-      return this.put(src.charAt(i));
+      this.put(src.charAt(i));
     }
     return this;
   }
