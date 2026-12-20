@@ -29,6 +29,9 @@ repositories {
 dependencies {
     testImplementation 'org.ow2.asm:asm:9.5'
     testImplementation('junit:junit:4.13.1')
+    testImplementation 'org.scala-lang:scala-library:2.13.16'
+    testImplementation 'org.scala-lang:scala-compiler:2.13.16'
+    testImplementation 'org.scala-lang:scala-reflect:2.13.16'
 }
 
 configurations {
@@ -261,7 +264,21 @@ tasks.register('createRunTestJar', Jar) {
     }
 }
 
+tasks.register('compileScalaRegressionFixture') {
+    group = "JPF Test"
+    description = "Compiles the Scala lambda regression fixture."
+    dependsOn(copyLibs)
+    doLast {
+        file("build/tests").mkdirs()
+        javaexec {
+            classpath = files("build/scala-compiler-2.13.16.jar", "build/scala-library-2.13.16.jar", "build/scala-reflect-2.13.16.jar")
+            mainClass = "scala.tools.nsc.Main"
+            args "-usejavacp", "-classpath", "build/scala-library-2.13.16.jar", "-d", "build/tests", "src/tests/scala/ScalaLambdaFixture.scala"
+        }
+    }
+}
 tasks.register('buildJars') {
+    dependsOn compileScalaRegressionFixture
     group = "JPF Build"
     description = "Generates all core JPF jar files."
 
