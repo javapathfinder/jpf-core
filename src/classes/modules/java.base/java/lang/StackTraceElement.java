@@ -82,11 +82,15 @@ public class StackTraceElement {
     sb.append(mthName);
     sb.append("(");
 
-    sb.append(new File(fileName).getName());
-    
-    if (line >= 0){
-      sb.append(':');
-      sb.append(line);
+    if (fileName == null){
+      sb.append("Unknown Source");
+    } else {
+      sb.append(new File(fileName).getName());
+
+      if (line >= 0){
+        sb.append(':');
+        sb.append(line);
+      }
     }
     sb.append(')');
     return sb.toString();
