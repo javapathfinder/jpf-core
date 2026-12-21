@@ -58,6 +58,15 @@ public class ByteBuffer extends Buffer {
     return duplicate();
   }
 
+  /**
+   * Returns a char view of the remaining bytes. Both buffers share the bytes,
+   * but have their own position, limit and mark.
+   * Like getChar(), the view always uses big-endian byte order.
+   */
+  public CharBuffer asCharBuffer() {
+    return new ByteBufferAsCharBuffer(array, offset + position, remaining() / 2);
+  }
+
   public ByteBuffer slice() {
     int remaining = limit - position;
     ByteBuffer copy = new ByteBuffer(-1, 0, remaining, remaining, new byte[remaining], 0);
@@ -323,5 +332,60 @@ public class ByteBuffer extends Buffer {
   public final ByteBuffer flip() {
     super.flip();
     return this;
+  }
+
+  /**
+   * The CharBuffer returned by asCharBuffer(). Each char is stored as two bytes,
+   * high byte first, starting at index 'start' of the shared byte array.
+   */
+  private static final class ByteBufferAsCharBuffer extends CharBuffer {
+    private final byte[] bytes;
+    private final int start;
+
+    ByteBufferAsCharBuffer(byte[] bytes, int start, int capacity) {
+      super(-1, 0, capacity, capacity);
+      this.bytes = bytes;
+      this.start = start;
+    }
+
+    @Override
+    public char get(int i) {
+      checkIndex(i);
+      int b = start + 2 * i;
+      return (char) (((bytes[b] & 0xff) << 8) | (bytes[b + 1] & 0xff));
+    }
+
+    @Override
+    public CharBuffer put(int i, char c) {
+      checkIndex(i);
+      int b = start + 2 * i;
+      bytes[b] = (byte) (c >> 8);
+      bytes[b + 1] = (byte) c;
+      return this;
+    }
+
+    @Override
+    public boolean hasArray() {
+      return false;
+    }
+
+    @Override
+    public char[] array() {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public int arrayOffset() {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String toString() {
+      StringBuilder sb = new StringBuilder(remaining());
+      for (int i = position; i < limit; i++) {
+        sb.append(get(i));
+      }
+      return sb.toString();
+    }
   }
 }

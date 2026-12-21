@@ -40,19 +40,20 @@ public class CharBuffer extends Buffer {
     return newBuffer;
   }
 
+  // the relative get() and put(char) go through get(int) and put(int, char),
+  // so that views like ByteBuffer.asCharBuffer() only need to override those two
+
   public CharBuffer put(char c) {
     if (position >= limit) {
       throw new BufferOverflowException();
     }
-    array[position] = c;
+    put(position, c);
     position++;
     return this;
   }
 
   public CharBuffer put(int i, char c) {
-    if ((i < 0) || (i >= limit)) {
-      throw new IndexOutOfBoundsException();
-    }
+    checkIndex(i);
     array[i] = c;
     return this;
   }
@@ -75,8 +76,20 @@ public class CharBuffer extends Buffer {
     if (position >= limit) {
       throw new BufferUnderflowException();
     }
+    char c = get(position);
     position++;
-    return array[position-1];
+    return c;
+  }
+
+  public char get(int i) {
+    checkIndex(i);
+    return array[i];
+  }
+
+  final void checkIndex(int i) {
+    if ((i < 0) || (i >= limit)) {
+      throw new IndexOutOfBoundsException();
+    }
   }
 
   public static CharBuffer wrap(CharSequence outMess) {
