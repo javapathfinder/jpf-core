@@ -18,6 +18,7 @@
 package gov.nasa.jpf.test.vm.threads;
 
 import gov.nasa.jpf.util.test.TestJPF;
+import gov.nasa.jpf.vm.Verify;
 
 import org.junit.Test;
 
@@ -264,6 +265,38 @@ public class WaitTest extends TestJPF
     }    
   }
   
+  /** A single notify must be able to wake either waiter, but only one at a time. */
+  @Test public void testNotifyMultipleWaiters () {
+    if (!isJPFRun()) {
+      Verify.resetCounter(0);
+      Verify.resetCounter(1);
+    }
+
+    if (verifyNoPropertyViolation()) {
+      Thread[] waiters = {new Thread(new Waiter("waiter1")), new Thread(new Waiter("waiter2"))};
+
+      // Fix the arrival order so both outcomes must come from notify().
+      for (Thread waiter : waiters) {
+        waiter.start();
+        while (waiter.getState() != Thread.State.WAITING) {
+          Thread.yield();
+        }
+      }
+
+      synchronized (this) {
+        notify();
+        int notified = waiters[0].getState() == Thread.State.BLOCKED ? 0 : 1;
+        assertEquals(Thread.State.BLOCKED, waiters[notified].getState());
+        assertEquals(Thread.State.WAITING, waiters[1 - notified].getState());
+        Verify.incrementCounter(notified);
+        notify();
+      }
+    } else {
+      assertTrue(Verify.getCounter(0) > 0);
+      assertTrue(Verify.getCounter(1) > 0);
+    }
+  }
+
   /**
    * that's a misnomer, since this one executes almost all of signal handling (except of mixed
    * wait/timeout-wait and timeout joins) it should be called 'testAlmostAll'

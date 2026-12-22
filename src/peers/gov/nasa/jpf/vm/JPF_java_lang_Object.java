@@ -26,6 +26,7 @@ import gov.nasa.jpf.vm.MJIEnv;
 import gov.nasa.jpf.vm.NativePeer;
 import gov.nasa.jpf.vm.ThreadInfo;
 import gov.nasa.jpf.vm.Types;
+import gov.nasa.jpf.vm.choice.IntIntervalGenerator;
 
 
 /**
@@ -151,24 +152,36 @@ public class JPF_java_lang_Object extends NativePeer {
   }
 
   
+  /** Choose a waiter before delivering the notification and scheduling runnable threads. */
   @MJI
   public void notify____V (MJIEnv env, int objref) {
-    boolean didNotify = false;
     ThreadInfo ti = env.getThreadInfo();
-    
-    if (!ti.isFirstStepInsn()) {
-      ElementInfo ei = env.getModifiableElementInfo(objref);
+
+    if (ti.isFirstStepInsn()) {
+      if (env.getSystemState().getCurrentChoiceGenerator(ElementInfo.NOTIFY_WAITER) == null) {
+        return; // already notified before the scheduling point
+      }
+      ti.enableEmptyTransition(); // allow the scheduler to break after the waiter choice
+    } else {
+      ElementInfo ei = env.getElementInfo(objref);
       if (!ei.isLockedBy(ti)) {
         env.throwException("java.lang.IllegalMonitorStateException", "notify() without holding lock");
         return;
       }
-      
-      didNotify = env.notify(ei);
+
+      int nWaiters = ei.getMonitor().getNumberOfWaitingThreads();
+      if (nWaiters > 1) {
+        // Choosing a waiter must not count as a thread switch.
+        IntChoiceGenerator cg = new IntIntervalGenerator(ElementInfo.NOTIFY_WAITER, 0, nWaiters - 1);
+        env.setMandatoryNextChoiceGenerator(cg, "no waiter choice for notify()");
+        env.repeatInvocation();
+        return;
+      }
     }
-    
-    if (ti.getScheduler().setsNotifyCG(ti, didNotify)){
+
+    boolean didNotify = env.notify(objref);
+    if (ti.getScheduler().setsNotifyCG(ti, didNotify)) {
       env.repeatInvocation();
-      return;
     }
   }
 
