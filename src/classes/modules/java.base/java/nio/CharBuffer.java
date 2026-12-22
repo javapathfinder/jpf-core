@@ -58,11 +58,14 @@ public class CharBuffer extends Buffer {
   }
 
   public CharBuffer put(String src, int start, int end) {
+    if (start < 0 || end < start || end > src.length()) {
+      throw new IndexOutOfBoundsException();
+    }
     if(end - start > remaining()) {
       throw new BufferOverflowException();
     }
     for(int i=start; i<end; i++) {
-      return this.put(src.charAt(i));
+      this.put(src.charAt(i));
     }
     return this;
   }
