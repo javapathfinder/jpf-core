@@ -43,7 +43,6 @@ public class RandomSearch extends Search {
   
   @Override
   public void search () {
-    int    depth = 0;
     int paths = 0;
     depth++;
     
