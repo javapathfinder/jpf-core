@@ -187,6 +187,18 @@ public class FileUtils {
 
   //--- platform specific path conversion
 
+  // Keep the normalized separator at i and shift the rest of the path list only once.
+  private static int collapsePathSeparators (char[] buf, int i, int n) {
+    int next = i + 1;
+    while (next < n && (buf[next] == ':' || buf[next] == ';' || buf[next] == ',')) {
+      next++;
+    }
+    if (next > i + 1) {
+      System.arraycopy(buf, next, buf, i + 1, n - next);
+    }
+    return n - (next - i - 1);
+  }
+
   /**
    * turn a mixed path list into a valid Unix path set without drive letters,
    * and with '/' and ':' separators. Also remove multiple consecutive separators
@@ -242,15 +254,10 @@ public class FileUtils {
         buf[i] = ':'; changed = true;
       }
 
-      if (buf[i] == ':') {  // remove multiple occurrences of path separators
-        int i1 = i+1;
-        if (i1<n) {
-          for (c = buf[i1] ;(c == ':' || c == ';' || c == ','); c = buf[i1]){
-            System.arraycopy(buf, i+2, buf, i1, n - (i+2));
-            n--;
-            changed = true;
-          }
-        }
+      if (buf[i] == ':') {
+        int newLength = collapsePathSeparators(buf, i, n);
+        changed |= newLength != n;
+        n = newLength;
       }
     }
 
@@ -306,15 +313,10 @@ public class FileUtils {
         buf[i] = ';'; changed = true;
       }
 
-      if (buf[i] == ';') { // remove multiple occurrences of path separators
-        int i1 = i+1;
-        if (i1<n) {
-          for (c = buf[i1] ;(c == ':' || c == ';' || c == ','); c = buf[i1]){
-            System.arraycopy(buf, i+2, buf, i1, n - (i+2));
-            n--;
-            changed = true;
-          }
-        }
+      if (buf[i] == ';') {
+        int newLength = collapsePathSeparators(buf, i, n);
+        changed |= newLength != n;
+        n = newLength;
       }
     }
 
