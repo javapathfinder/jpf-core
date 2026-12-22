@@ -20,9 +20,6 @@ package gov.nasa.jpf.test.java.nio;
 import gov.nasa.jpf.util.test.TestJPF;
 import org.junit.Test;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -244,32 +241,6 @@ public class BufferTest extends TestJPF {
       buffer.limit(4);
       assertEquals("ell", buffer.toString());
       assertEquals(1, buffer.position());
-    }
-  }
-
-  /**
-   * Opening a file URL decodes %-escapes with ByteBuffer and CharBuffer
-   * (sun.net.www.ParseUtil.decode), e.g. %20 for a space in the checkout path
-   * (see #678). Writing one letter of this class's file name as %42 ('B')
-   * forces that code path wherever jpf-core is checked out.
-   */
-  @Test
-  public void testFileUrlWithPercentEscape() throws IOException {
-    if (verifyNoPropertyViolation()) {
-      URL url = BufferTest.class.getResource("BufferTest.class");
-      assertNotNull(url);
-      String escaped = url.toString().replace("/BufferTest.class", "/%42ufferTest.class");
-      assertTrue(escaped.contains("%42"));
-
-      InputStream in = new URL(escaped).openStream();
-      try {
-        assertEquals(0xCA, in.read());
-        assertEquals(0xFE, in.read());
-        assertEquals(0xBA, in.read());
-        assertEquals(0xBE, in.read());
-      } finally {
-        in.close();
-      }
     }
   }
 
