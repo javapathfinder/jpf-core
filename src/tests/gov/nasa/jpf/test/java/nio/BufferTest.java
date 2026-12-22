@@ -100,6 +100,38 @@ public class BufferTest extends TestJPF {
     }
   }
 
+  /** Tests that an invalid range throws IndexOutOfBoundsException and leaves the buffer unchanged. */
+  @Test
+  public void testCharBufferPutStringInvalidRange() {
+    if (verifyNoPropertyViolation()) {
+      CharBuffer buffer = CharBuffer.allocate(4);
+      int[][] ranges = { {2, 1}, {-1, 1}, {0, 3} };
+      for (int[] range : ranges) {
+        try {
+          buffer.put("hi", range[0], range[1]);
+          fail("range " + range[0] + ".." + range[1] + " should throw IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException expected) {
+          assertEquals(0, buffer.position());
+          assertEquals("\0\0\0\0", new String(buffer.array()));
+        }
+      }
+    }
+  }
+
+  /** Tests that a range past the end of the string is reported before a lack of space. */
+  @Test
+  public void testCharBufferPutStringRangeCheckedBeforeOverflow() {
+    if (verifyNoPropertyViolation()) {
+      CharBuffer buffer = CharBuffer.allocate(2);
+      try {
+        buffer.put("hi", 0, 5);
+        fail("range past the end of the string should throw IndexOutOfBoundsException");
+      } catch (IndexOutOfBoundsException expected) {
+        assertEquals(0, buffer.position());
+      }
+    }
+  }
+
   /** Tests that reducing the limit also reduces a position beyond it. */
   @Test
   public void testLowerLimitClampsPosition() {
