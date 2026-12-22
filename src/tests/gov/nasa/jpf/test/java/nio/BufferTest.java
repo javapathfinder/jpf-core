@@ -140,4 +140,31 @@ public class BufferTest extends TestJPF {
     }
   }
 
+  /** Tests that duplicate preserves buffer bounds and shares backing storage. */
+  @Test
+  public void testByteBufferDuplicatePreservesState() {
+    if (verifyNoPropertyViolation()) {
+      ByteBuffer original = ByteBuffer.allocate(8);
+      original.put(0, (byte) 42);
+      ((Buffer) original).limit(6);
+      ((Buffer) original).position(3);
+
+      ByteBuffer copy = original.duplicate();
+      assertTrue(original != copy);
+      assertTrue(original.array() == copy.array());
+      assertEquals(8, copy.capacity());
+      assertEquals(6, copy.limit());
+      assertEquals(3, copy.position());
+      assertEquals(3, copy.remaining());
+
+      copy.put(1, (byte) 99);
+      assertEquals(42, ((byte[]) copy.array())[0]);
+      assertEquals(99, ((byte[]) original.array())[1]);
+
+      ((Buffer) copy).position(5);
+      ((Buffer) copy).limit(5);
+      assertEquals(3, original.position());
+      assertEquals(6, original.limit());
+    }
+  }
 }
