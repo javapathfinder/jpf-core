@@ -1849,6 +1849,8 @@ public abstract class ElementInfo implements Cloneable {
     return didUnblock;
   }
 
+  static final String NOTIFY_WAITER = "NOTIFY_WAITER";
+
   /**
    * notifies one of the waiters. Note this is a potentially non-deterministic action
    * if we have several waiters, since we have to try all possible choices.
@@ -1899,12 +1901,9 @@ public abstract class ElementInfo implements Cloneable {
       notifies0(locked[iWaiter]);
 
     } else {
-      // Ok, this is the non-deterministic case
-      ThreadChoiceGenerator cg = ss.getCurrentChoiceGeneratorOfType(ThreadChoiceGenerator.class);
-
-      assert (cg != null) : "no ThreadChoiceGenerator in notify";
-
-      notifies0(cg.getNextChoice());
+      IntChoiceGenerator cg = ss.getCurrentChoiceGenerator(NOTIFY_WAITER, IntChoiceGenerator.class);
+      assert cg != null : "no waiter choice in notify";
+      notifies0(getWaitingThreads()[cg.getNextChoice()]);
     }
 
     ti.getVM().notifyObjectNotifies(ti, this);
