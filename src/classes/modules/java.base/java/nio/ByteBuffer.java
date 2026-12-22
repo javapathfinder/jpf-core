@@ -49,9 +49,7 @@ public class ByteBuffer extends Buffer {
   }
 
   public ByteBuffer duplicate() {
-    ByteBuffer copy = new ByteBuffer(-1, 0, capacity, capacity, new byte[capacity], 0);
-    copy.array = array;
-    return copy;
+    return new ByteBuffer(mark, position, limit, capacity, array, offset);
   }
 
   public ByteBuffer asReadOnlyBuffer() {
