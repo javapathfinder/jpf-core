@@ -20,6 +20,8 @@ package java.lang;
 
 import java.io.PrintStream;
 import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * barebones model class for java.lang.Throwable
@@ -37,6 +39,8 @@ public class Throwable {
   protected String detailMessage; // where we keep the context specific info
     
   protected StackTraceElement[] stackTrace; // only set on demand, if getStackTrace() is called
+
+  private List<Throwable> suppressedExceptions;
   
   public Throwable() {
     try {                                            // Use Class.forName() instead of new StackTraceElement() since the latter creates garbage.
@@ -146,5 +150,18 @@ public class Throwable {
 
     if(exception == null)
       throw new NullPointerException();
+
+    if (suppressedExceptions == null) {
+      suppressedExceptions = new ArrayList<Throwable>(1);
+    }
+    suppressedExceptions.add(exception);
+  }
+
+  public final synchronized Throwable[] getSuppressed() {
+    if (suppressedExceptions == null || suppressedExceptions.isEmpty()) {
+      return new Throwable[0];
+    }
+
+    return suppressedExceptions.toArray(new Throwable[suppressedExceptions.size()]);
   }
 }
