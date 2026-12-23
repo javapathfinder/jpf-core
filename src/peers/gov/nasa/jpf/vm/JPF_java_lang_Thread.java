@@ -220,6 +220,12 @@ public class JPF_java_lang_Thread extends NativePeer {
   public void sleep__JI__V (MJIEnv env, int clsObjRef, long millis, int nanos) {
     ThreadInfo ti = env.getThreadInfo();
 
+    // interrupted before or during the sleep - this also resets the interrupt status
+    if (ti.isInterrupted(true)) {
+      env.throwInterrupt();
+      return;
+    }
+
     // check scheduling point
     if (ti.getScheduler().setsSleepCG(ti, millis, nanos)){
       ti.setSleeping();
