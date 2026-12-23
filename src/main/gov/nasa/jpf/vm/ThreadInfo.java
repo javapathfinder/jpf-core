@@ -2563,6 +2563,14 @@ public class ThreadInfo extends InfoObject
       
       break;
 
+    case SLEEPING:
+      // the interrupt ends the sleep. Changing the thread state also makes sure this
+      // isn't state matched with a thread that is still sleeping (the 'interrupted'
+      // field is not part of the serialized state)
+      eiThread.setBooleanField("interrupted", true);
+      setState(State.RUNNING);
+      break;
+
     case NEW:
     case TERMINATED:
       // ignore

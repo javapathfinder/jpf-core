@@ -18,6 +18,7 @@
 package gov.nasa.jpf.test.vm.threads;
 
 import gov.nasa.jpf.util.test.TestJPF;
+import gov.nasa.jpf.vm.Verify;
 
 import java.util.concurrent.locks.LockSupport;
 
@@ -212,6 +213,107 @@ public class InterruptTest extends TestJPF {
 
       assert interrupted : "LockSupport.park() didn't get interrupted";
       System.out.println("main terminated");
+    }
+  }
+
+  @Test public void testSleepSyncInterrupt() {
+    if (verifyNoPropertyViolation()) {
+      Thread t = Thread.currentThread();
+
+      for (long millis : new long[] {10, 0}) {
+        t.interrupt();
+        try {
+          Thread.sleep(millis); // this should immediately throw
+          assert false : "sleep(" + millis + ") did not throw InterruptedException";
+        } catch (InterruptedException ix) {
+          assert !t.isInterrupted() : "throw didn't reset interrupt status";
+        }
+      }
+
+      try {
+        Thread.sleep(10); // the interrupts were consumed, so this has to return normally
+      } catch (InterruptedException ix) {
+        assert false : "sleep() threw without interrupt";
+      }
+    }
+  }
+
+  static boolean caught;
+
+  static Thread startSleeper() {
+    caught = false;
+
+    Thread t = new Thread(new Runnable() {
+      @Override
+      public void run() {
+        try {
+          Thread.sleep(1000);
+        } catch (InterruptedException ix) {
+          assert !Thread.currentThread().isInterrupted() : "throw didn't reset interrupt status";
+          caught = true;
+        }
+      }
+    });
+    t.start();
+    return t;
+  }
+
+  @Test public void testSleepAsyncInterrupt() throws InterruptedException {
+    if (!isJPFRun()) {
+      Verify.resetCounter(0);
+      Verify.resetCounter(1);
+      Verify.resetCounter(2);
+    }
+
+    if (verifyNoPropertyViolation()) {
+      Thread t = startSleeper();
+
+      boolean wasSleeping = (t.getState() == Thread.State.TIMED_WAITING);
+      t.interrupt();
+      t.join();
+
+      if (wasSleeping) {
+        assert caught : "interrupt during sleep() was lost";
+        Verify.incrementCounter(0);
+      } else if (caught) {
+        Verify.incrementCounter(1); // interrupted before going to sleep
+      } else {
+        Verify.incrementCounter(2); // interrupted after sleep() returned
+      }
+    }
+
+    if (!isJPFRun()) {
+      assert Verify.getCounter(0) > 0 : "never interrupted during sleep()";
+      assert Verify.getCounter(1) > 0 : "never interrupted before sleep()";
+      assert Verify.getCounter(2) > 0 : "never interrupted after sleep()";
+    }
+  }
+
+  /**
+   * a sleeping thread that got interrupted must not be state matched with one that didn't
+   */
+  @Test public void testSleepInterruptStateMatching() throws InterruptedException {
+    if (!isJPFRun()) {
+      Verify.resetCounter(0);
+    }
+
+    if (verifyNoPropertyViolation()) {
+      Thread t = startSleeper();
+
+      if (t.getState() == Thread.State.TIMED_WAITING) {
+        if (Verify.getBoolean()) { // explores 'false' first
+          t.interrupt();
+        }
+      }
+      t.join();
+
+      if (caught) {
+        Verify.incrementCounter(0);
+      }
+    }
+
+    if (!isJPFRun()) {
+      assert Verify.getCounter(0) > 0 : "interrupted sleep() was not explored";
     }
   }
 
