@@ -408,4 +408,7 @@ public final class Class<T> implements Serializable, GenericDeclaration, Type, A
 
   public native boolean isRecord();
   public native java.lang.reflect.RecordComponent[] getRecordComponents();
+
+  public native boolean isSealed();
+  public native Class<?>[] getPermittedSubclasses();
 }

@@ -186,6 +186,93 @@ public class SealedClassesTest extends TestJPF {
         }
     }
 
+    @Test
+    public void testIsSealed() {
+        if (verifyNoPropertyViolation()) {
+            assertTrue(Shape.class.isSealed());
+            assertTrue(Payment.class.isSealed());
+            assertTrue(LevelOne.class.isSealed());
+            assertTrue(LevelTwo.class.isSealed());
+        }
+    }
+
+    @Test
+    public void testPermittedSubclassesAreNotSealed() {
+        if (verifyNoPropertyViolation()) {
+            assertFalse(Triangle.class.isSealed()); // final class
+            assertFalse(Circle.class.isSealed());   // record
+            assertFalse(Polygon.class.isSealed());  // non-sealed class
+            assertFalse(Hexagon.class.isSealed());  // extends a non-sealed class
+        }
+    }
+
+    @Test
+    public void testIsSealedOnOrdinaryTypes() {
+        if (verifyNoPropertyViolation()) {
+            assertFalse(Object.class.isSealed());
+            assertFalse(Runnable.class.isSealed());
+            assertFalse(int.class.isSealed());
+            assertFalse(Shape[].class.isSealed());
+        }
+    }
+
+    @Test
+    public void testGetPermittedSubclassesOfSealedInterface() {
+        if (verifyNoPropertyViolation()) {
+            Class<?>[] permitted = Shape.class.getPermittedSubclasses();
+            assertNotNull(permitted);
+            assertEquals(3, permitted.length);
+            // same order as the permits clause
+            assertSame(Triangle.class, permitted[0]);
+            assertSame(Circle.class, permitted[1]);
+            assertSame(Polygon.class, permitted[2]);
+        }
+    }
+
+    @Test
+    public void testGetPermittedSubclassesOfSealedClass() {
+        if (verifyNoPropertyViolation()) {
+            Class<?>[] permitted = Payment.class.getPermittedSubclasses();
+            assertEquals(2, permitted.length);
+            assertSame(CreditCard.class, permitted[0]);
+            assertSame(PayPal.class, permitted[1]);
+        }
+    }
+
+    @Test
+    public void testGetPermittedSubclassesOfNestedSealedInterfaces() {
+        if (verifyNoPropertyViolation()) {
+            Class<?>[] permitted = LevelOne.class.getPermittedSubclasses();
+            assertEquals(1, permitted.length);
+            assertSame(LevelTwo.class, permitted[0]);
+            assertTrue(permitted[0].isSealed());
+            assertSame(LevelThreeImpl.class, permitted[0].getPermittedSubclasses()[0]);
+        }
+    }
+
+    @Test
+    public void testGetPermittedSubclassesLoadsUnusedSubclasses() {
+        if (verifyNoPropertyViolation()) {
+            // nothing else in this test touches Unused or its subclasses,
+            // so they are not loaded until getPermittedSubclasses() asks for them
+            Class<?>[] permitted = Unused.class.getPermittedSubclasses();
+            assertEquals(2, permitted.length);
+            assertEquals("java17.SealedClassesTest$UnusedB", permitted[0].getName());
+            assertEquals("java17.SealedClassesTest$UnusedA", permitted[1].getName());
+        }
+    }
+
+    @Test
+    public void testGetPermittedSubclassesReturnsNullWhenNotSealed() {
+        if (verifyNoPropertyViolation()) {
+            assertNull(Triangle.class.getPermittedSubclasses());
+            assertNull(Polygon.class.getPermittedSubclasses());
+            assertNull(Object.class.getPermittedSubclasses());
+            assertNull(int.class.getPermittedSubclasses());
+            assertNull(Shape[].class.getPermittedSubclasses());
+        }
+    }
+
     // --- Sealed Types Definitions ---
 
     // Basic Sealed Interface
@@ -325,4 +412,15 @@ public class SealedClassesTest extends TestJPF {
             return "Special";
         }
     }
+
+    // Reflection on sealed types
+    sealed interface Shape permits Triangle, Circle, Polygon {}
+    final class Triangle implements Shape {}
+    record Circle(double radius) implements Shape {}
+    non-sealed class Polygon implements Shape {}
+    class Hexagon extends Polygon {}
+
+    sealed interface Unused permits UnusedB, UnusedA {}
+    final class UnusedA implements Unused {}
+    final class UnusedB implements Unused {}
 }
