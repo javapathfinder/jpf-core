@@ -357,8 +357,8 @@ public final class IntVector implements Comparable<IntVector>, Cloneable {
   public boolean removeFirst (int x){
     for (int i=0; i<size; i++){
       if (data[i] == x){
-        System.arraycopy(data,i+1, data,i, size-i);
-        size--;
+        System.arraycopy(data, i + 1, data, i, size - i - 1);
+        setSize(size - 1);
         return true;
       }
     }

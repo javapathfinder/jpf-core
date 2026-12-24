@@ -28,6 +28,21 @@ import org.junit.Test;
 public class IntVectorTest extends TestJPF {
 
   @Test
+  public void testRemoveFirstAtCapacity() {
+    IntVector v = new IntVector(3);
+    v.add(1);
+    v.add(2);
+    v.add(3);
+    assertTrue(v.removeFirst(2));
+    assertEquals(2, v.size());
+    assertEquals(3, v.get(1));
+    v.setSize(3);
+    assertEquals(0, v.get(2));
+    assertTrue(v.removeFirst(0));
+    assertEquals(2, v.size());
+  }
+
+  @Test
   public void testPackedBoolean() {
     IntVector v = new IntVector();
     boolean[] b = { true,true,true,true, false,false,false,false };
