@@ -91,6 +91,12 @@ public class JPF_java_lang_Class extends NativePeer {
   }
 
   @MJI
+  public boolean isSealed____Z (MJIEnv env, int robj){
+    ClassInfo ci = env.getReferredClassInfo(robj);
+    return ci.isSealed();
+  }
+
+  @MJI
   public int getRecordComponents_____3Ljava_lang_reflect_RecordComponent_2 (MJIEnv env, int objRef) {
     ClassInfo rci = getInitializedClassInfo(env, "java.lang.reflect.RecordComponent");
     if (rci == null) {
@@ -825,6 +831,52 @@ public class JPF_java_lang_Class extends NativePeer {
     }
     
     return aref;
+  }
+
+  @MJI
+  public int getPermittedSubclasses_____3Ljava_lang_Class_2 (MJIEnv env, int clsRef){
+    ClassInfo ci = env.getReferredClassInfo(clsRef);
+    if (!ci.isSealed()) {
+      return MJIEnv.NULL;
+    }
+
+    // resolve through the sealed class itself, since its class loader is
+    // the one that defines the permitted subclasses. Like the JDK, skip
+    // names that cannot be loaded or are not direct subtypes
+    ArrayList<ClassInfo> subclasses = new ArrayList<>();
+    for (String name : ci.getPermittedSubclassNames()) {
+      ClassInfo sci;
+      try {
+        sci = ci.resolveReferencedClass(name);
+      } catch (LoadOnJPFRequired lre) {
+        env.repeatInvocation();
+        return MJIEnv.NULL;
+      } catch (ClassInfoException cie) {
+        continue;
+      }
+      if (isDirectSubtype(sci, ci)) {
+        subclasses.add(sci);
+      }
+    }
+
+    ThreadInfo ti = env.getThreadInfo();
+    int aref = env.newObjectArray("Ljava/lang/Class;", subclasses.size());
+    for (int i=0; i<subclasses.size(); i++){
+      ClassInfo sci = subclasses.get(i);
+      if (!sci.isRegistered()) {
+        sci.registerClass(ti);
+      }
+      env.setReferenceArrayElement(aref, i, sci.getClassObjectRef());
+    }
+
+    return aref;
+  }
+
+  private static boolean isDirectSubtype (ClassInfo sub, ClassInfo sup){
+    if (sup.isInterface()) {
+      return sub.getInterfaceClassInfos().contains(sup);
+    }
+    return sub.getSuperClass() == sup;
   }
 
   private String getCanonicalName (ClassInfo ci){

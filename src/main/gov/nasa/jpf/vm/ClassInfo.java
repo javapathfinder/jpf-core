@@ -886,6 +886,14 @@ public class ClassInfo extends InfoObject implements Iterable<MethodInfo>, Gener
 
   public boolean isSealed() {return isSealed;}
 
+  /**
+   * Returns the names of the permitted subclasses, in the order of the
+   * PermittedSubclasses attribute. Empty if this class is not sealed.
+   */
+  public String[] getPermittedSubclassNames() {
+    return permittedSubclassNames;
+  }
+
   protected void setAssertionStatus() {
     if(isInitialized()) {
       return;
