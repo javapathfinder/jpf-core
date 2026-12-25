@@ -21,11 +21,31 @@ import gov.nasa.jpf.annotation.MJI;
 
 public class JPF_java_lang_invoke_JPFFieldVarHandle extends NativePeer {
 
+  protected ElementInfo checkSharedFieldAccess(ThreadInfo ti, ElementInfo ei, FieldInfo fi) {
+    Instruction insn = ti.getPC();
+    Scheduler scheduler = ti.getScheduler();
+
+    if (scheduler.canHaveSharedObjectCG(ti, insn, ei, fi)) {
+      ei = scheduler.updateObjectSharedness(ti, ei, fi);
+      scheduler.setsSharedObjectCG(ti, insn, ei, fi);
+    }
+
+    return ei;
+  }
+
   @MJI
   public int get__Ljava_lang_Object_2__I(MJIEnv env, int objRef, int ownerRef) {
+    ThreadInfo ti = env.getThreadInfo();
     int fieldIndex = env.getIntField(objRef, "fieldRef");
     ElementInfo ownerObj = env.getModifiableElementInfo(ownerRef);
     FieldInfo targetField = ownerObj.getFieldInfo(fieldIndex);
+
+    ownerObj = checkSharedFieldAccess(ti, ownerObj, targetField);
+    if (ti.hasNextChoiceGenerator()) {
+      env.repeatInvocation();
+      return 0;
+    }
+
     return ownerObj.getIntField(targetField);
   }
 
@@ -77,13 +97,20 @@ public class JPF_java_lang_invoke_JPFFieldVarHandle extends NativePeer {
     }
   }
 
-
   @MJI
   public void set__Ljava_lang_Object_2I__V(MJIEnv env,
       int objRef, int fieldOwnerRef, int value) {
+    ThreadInfo ti = env.getThreadInfo();
     int filedRef = env.getIntField(objRef, "fieldRef");
     ElementInfo absEi = env.getModifiableElementInfo(fieldOwnerRef);
     FieldInfo targetField = absEi.getFieldInfo(filedRef);
+
+    absEi = checkSharedFieldAccess(ti, absEi, targetField);
+    if (ti.hasNextChoiceGenerator()) {
+      env.repeatInvocation();
+      return;
+    }
+
     absEi.setIntField(targetField, value);
   }
 
