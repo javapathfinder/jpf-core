@@ -74,6 +74,9 @@ public class JPF_java_lang_Class extends NativePeer {
                                                          int r1) {
     ElementInfo sei = env.getStaticElementInfo(robj);
     ClassInfo   ci = sei.getClassInfo();
+    if (r1 == MJIEnv.NULL) {
+      return false;
+    }
     ClassInfo   ciOther = env.getClassInfo(r1);
     return (ciOther.isInstanceOf(ci));
   }
