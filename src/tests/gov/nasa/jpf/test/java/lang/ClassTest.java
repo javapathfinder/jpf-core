@@ -318,6 +318,15 @@ public class ClassTest extends TestJPF implements Cloneable, Serializable {
   }
   
   @Test
+  public void testIsInstanceNull () {
+    if (verifyNoPropertyViolation()) {
+      if (String.class.isInstance(null)) {
+        throw new AssertionError("Class.isInstance(null) must return false");
+      }
+    }
+  }
+
+  @Test
   public void testAsSubclass () {
     if (verifyNoPropertyViolation()) {
       Class<?> clazz1 = Float.class;
