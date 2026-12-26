@@ -35,8 +35,9 @@ public abstract class ArrayIntSet implements IntSet, Cloneable {
     public void remove() {
       int idx = next-1;
       if (idx >=0){
-        if (idx < size-1){
-          System.arraycopy(elements, next, elements, idx, size-idx);
+        int len = size - next;
+        if (len > 0){
+          System.arraycopy(elements, next, elements, idx, len);
         }
         size--;
         next = idx;
