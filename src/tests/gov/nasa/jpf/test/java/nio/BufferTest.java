@@ -140,4 +140,19 @@ public class BufferTest extends TestJPF {
     }
   }
 
+  /** A wrapped buffer shares storage with the provided array. */
+  @Test
+  public void testByteBufferWrapSharesArray() {
+    if (verifyNoPropertyViolation()) {
+      byte[] bytes = new byte[]{1, 2, 3};
+      ByteBuffer buffer = ByteBuffer.wrap(bytes);
+
+      buffer.put(1, (byte) 42);
+      assertEquals(42, bytes[1]);
+
+      bytes[2] = 99;
+      assertEquals(99, buffer.get(2));
+    }
+  }
+
 }

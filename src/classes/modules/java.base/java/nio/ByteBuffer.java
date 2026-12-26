@@ -293,10 +293,7 @@ public class ByteBuffer extends Buffer {
   }
 
   public static ByteBuffer wrap(byte[] outMess) {
-    ByteBuffer byteBuffer = new ByteBuffer(-1, 0, outMess.length, outMess.length, new byte[outMess.length], 0);
-    byteBuffer.clear();
-    System.arraycopy(outMess, 0 , byteBuffer.array, 0, outMess.length);
-    return byteBuffer;
+    return new ByteBuffer(-1, 0, outMess.length, outMess.length, outMess, 0);
   }
 
   public boolean equals(Object ob) {
