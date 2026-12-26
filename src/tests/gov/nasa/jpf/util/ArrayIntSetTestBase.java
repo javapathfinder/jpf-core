@@ -46,6 +46,26 @@ public abstract class ArrayIntSetTestBase extends TestJPF {
   }
   
   @Test
+  public void testInitialCapacity(){
+    ArrayIntSet s = createArrayIntSet(16);
+    s.add(1);
+
+    // the capacity given to the constructor is the capacity of the set until it
+    // has to grow, the first add used to replace it with the default capacity
+    assertEquals(16, s.elements.length);
+
+    for (int i = 2; i <= 16; i++){
+      s.add(i);
+    }
+    assertEquals(16, s.elements.length);
+    assertEquals(16, s.size());
+
+    s.add(17);
+    assertTrue(s.elements.length > 16);
+    assertEquals(17, s.size());
+  }
+
+  @Test
   public void testRemove(){
     ArrayIntSet s = createArrayIntSet();
     s.add(42);

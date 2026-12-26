@@ -105,7 +105,9 @@ public class SortedArrayIntSet extends ArrayIntSet {
   @Override
   public boolean add (int v){
     if (size == 0){
-      elements = new int[DEFAULT_CAPACITY];
+      if (elements == null || elements.length == 0){
+        elements = new int[DEFAULT_CAPACITY];
+      }
       elements[0] = v;
       size++;
       return true;
