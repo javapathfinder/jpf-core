@@ -44,8 +44,10 @@ public class UnsortedArrayIntSet extends ArrayIntSet {
   public boolean add (int v) {
     int len = size;
     if (len == 0){
-      elements = new int[DEFAULT_CAPACITY];
-      
+      if (elements == null || elements.length == 0){
+        elements = new int[DEFAULT_CAPACITY];
+      }
+
     } else {
       int[] a = elements;
       int i=0;
