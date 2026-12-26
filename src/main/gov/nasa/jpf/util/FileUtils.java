@@ -244,12 +244,10 @@ public class FileUtils {
 
       if (buf[i] == ':') {  // remove multiple occurrences of path separators
         int i1 = i+1;
-        if (i1<n) {
-          for (c = buf[i1] ;(c == ':' || c == ';' || c == ','); c = buf[i1]){
-            System.arraycopy(buf, i+2, buf, i1, n - (i+2));
-            n--;
-            changed = true;
-          }
+        while (i1 < n && (buf[i1] == ':' || buf[i1] == ';' || buf[i1] == ',')) {
+          System.arraycopy(buf, i+2, buf, i1, n - (i+2));
+          n--;
+          changed = true;
         }
       }
     }
@@ -308,12 +306,10 @@ public class FileUtils {
 
       if (buf[i] == ';') { // remove multiple occurrences of path separators
         int i1 = i+1;
-        if (i1<n) {
-          for (c = buf[i1] ;(c == ':' || c == ';' || c == ','); c = buf[i1]){
-            System.arraycopy(buf, i+2, buf, i1, n - (i+2));
-            n--;
-            changed = true;
-          }
+        while (i1 < n && (buf[i1] == ':' || buf[i1] == ';' || buf[i1] == ',')) {
+          System.arraycopy(buf, i+2, buf, i1, n - (i+2));
+          n--;
+          changed = true;
         }
       }
     }
