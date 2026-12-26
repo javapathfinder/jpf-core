@@ -46,6 +46,25 @@ public abstract class ArrayIntSetTestBase extends TestJPF {
   }
   
   @Test
+  public void testIteratorRemoveAtEverySize(){
+    // the backing array is full at some sizes (right after a growth step), and
+    // removing through the iterator used to copy one element too many there
+    for (int n = 1; n <= 24; n++){
+      ArrayIntSet s = createArrayIntSet();
+      for (int i = 0; i < n; i++){
+        s.add(i);
+      }
+
+      IntIterator it = s.intIterator();
+      int removed = it.next();
+      it.remove();
+
+      assertEquals(n - 1, s.size());
+      assertFalse(s.contains(removed));
+    }
+  }
+
+  @Test
   public void testRemove(){
     ArrayIntSet s = createArrayIntSet();
     s.add(42);
