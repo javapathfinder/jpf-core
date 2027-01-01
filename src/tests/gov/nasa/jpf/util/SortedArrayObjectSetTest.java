@@ -69,6 +69,25 @@ public class SortedArrayObjectSetTest extends TestJPF {
   }
   
   @Test
+  public void testEqualSortKeys(){
+    SortedArrayObjectSet<X> s = new SortedArrayObjectSet<>();
+    X first = new X("first", 5);
+    X second = new X("second", 5);
+    s.add(first);
+    s.add(second);
+
+    assertTrue(s.contains(new X("first", 5)));
+    assertFalse(s.contains(new X("other", 5)));
+    s.add(new X("first", 5));
+    assertEquals(2, s.size());
+    assertSame(second, s.iterator().next());
+
+    s.remove(new X("first", 5));
+    assertFalse(s.contains(first));
+    assertTrue(s.contains(second));
+  }
+
+  @Test
   public void testBasic(){
     SortedArrayObjectSet<X> s = new SortedArrayObjectSet<X>();
     
