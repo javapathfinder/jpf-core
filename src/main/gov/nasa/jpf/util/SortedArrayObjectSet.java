@@ -114,6 +114,16 @@ public class SortedArrayObjectSet<T extends Comparable<T>> implements Iterable<T
   }
   
   
+  // bisect points to the newest entry when several values compare equally.
+  private int indexOf (T v, int start){
+    for (int i = start; i < size && elements[i].compareTo(v) == 0; i++){
+      if (elements[i].equals(v)){
+        return i;
+      }
+    }
+    return -1;
+  }
+
   //--- public methods
   
   public SortedArrayObjectSet (){
@@ -133,7 +143,7 @@ public class SortedArrayObjectSet<T extends Comparable<T>> implements Iterable<T
   }
   
   public boolean contains (T v) {
-    return ((size > 0) && elements[bisect(v)].equals(v));      
+    return size > 0 && indexOf(v, bisect(v)) >= 0;
   }
   
   public void add (T v){
@@ -145,7 +155,7 @@ public class SortedArrayObjectSet<T extends Comparable<T>> implements Iterable<T
     } else {
       int i = bisect(v);
       Comparable<T> e = elements[i];
-      if (!e.equals(v)){
+      if (indexOf(v, i) < 0){
         if (e.compareTo(v) < 0){
           i++;
         }
@@ -158,29 +168,18 @@ public class SortedArrayObjectSet<T extends Comparable<T>> implements Iterable<T
   }
     
   public void remove (T v) {
-    int len = size;
-    
-    if (len > 0){
-      Comparable<T>[] a = elements;
-      
-      for (int i = bisect(v); i<size && a[i].compareTo(v) == 0; i++) {
-        if (v.equals(a[i])){
-          len--;
-          if (len == 0) {
-            elements = null;
-            size = 0;
-
-          } else {
-            if (i < len) {
-              System.arraycopy(a, i + 1, a, i, (len - i));
-            }
-            size = len;
-          }
-          
-          return;
+    if (size > 0){
+      int i = indexOf(v, bisect(v));
+      if (i >= 0){
+        size--;
+        if (size == 0){
+          elements = null;
+        } else {
+          System.arraycopy(elements, i + 1, elements, i, size - i);
+          elements[size] = null;
         }
       }
-    }    
+    }
   }
 
   @Override
