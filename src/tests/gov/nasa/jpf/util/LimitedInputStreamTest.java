@@ -74,6 +74,12 @@ public class LimitedInputStreamTest extends TestJPF {
     m_fixture.read(m_expected, 5, 6);
   }
 
+  @Test(expected = IndexOutOfBoundsException.class)
+  public void readOverflowingRange() throws IOException {
+    m_fixture.setLimit(1);
+    m_fixture.read(new byte[2], 1, Integer.MAX_VALUE);
+  }
+
   @Test
   public void setLimitZero() {
     m_fixture.setLimit(0);

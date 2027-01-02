@@ -76,7 +76,7 @@ public class LimitedInputStream extends InputStream {
       throw new IndexOutOfBoundsException("length < 0 : " + length);
     }
 
-    if (offset + length > buffer.length) {
+    if (length > buffer.length - offset) {
       throw new IndexOutOfBoundsException("offset + length > buffer.length : " + offset + " + " + length + " > " + buffer.length);
     }
 
