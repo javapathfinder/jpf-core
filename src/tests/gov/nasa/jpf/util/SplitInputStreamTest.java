@@ -159,6 +159,11 @@ public class SplitInputStreamTest extends TestJPF {
     m_input.read(new byte[16], 8, 9);
   }
 
+  @Test(expected = IndexOutOfBoundsException.class)
+  public void readOverflowingRange() throws IOException {
+    m_input.read(new byte[16], 1, Integer.MAX_VALUE);
+  }
+
   @Test
   public void readLengthZero() throws IOException {
     m_input.read(new byte[1], 0, 0);
